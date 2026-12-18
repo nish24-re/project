@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: internal-polling-management-system
+  data:
+    mongodb:
+      database: polling_test
+      auto-index-creation: true
+
+de:
+  flapdoodle:
+    mongodb:
+      embedded:
+        version: 7.0.14
+
+app:
+  jwt:
+    secret: test-jwt-secret-key-for-internal-polling-system-at-least-32-bytes
+    expiration-ms: 3600000
+  cors:
+    allowed-origins: http://localhost:5173
+  admin:
+    username: testadmin
+    email: admin@test.local
+    password: AdminPass123!

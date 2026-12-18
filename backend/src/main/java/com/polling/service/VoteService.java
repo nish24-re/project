@@ -59,6 +59,10 @@ public class VoteService {
     }
 
     public PollResultsResponse castVote(String pollId, VoteRequest request, CustomUserDetails currentUser) {
+        if (currentUser == null || currentUser.getRole() != Role.USER) {
+            throw new ForbiddenOperationException("Only users with USER role can cast votes");
+        }
+
         Poll poll = pollService.findPollOrThrow(pollId);
 
         if (!poll.isActive()) {

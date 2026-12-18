@@ -13,6 +13,7 @@ import com.polling.security.JwtService;
 import com.polling.util.ValidationUtils;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -89,6 +90,9 @@ public class AuthService {
     }
 
     public UserResponse getCurrentUser(CustomUserDetails principal) {
+        if (principal == null) {
+            throw new InsufficientAuthenticationException("Authentication is required");
+        }
         return toUserResponse(principal.getUser());
     }
 

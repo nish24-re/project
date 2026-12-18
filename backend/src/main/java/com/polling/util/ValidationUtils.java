@@ -13,6 +13,9 @@ import java.util.Set;
  */
 public final class ValidationUtils {
 
+    private static final int MIN_QUESTION_LENGTH = 5;
+    private static final int MAX_QUESTION_LENGTH = 300;
+    private static final int MAX_DESCRIPTION_LENGTH = 600;
     private static final int MIN_OPTIONS = 2;
     private static final int MAX_OPTIONS = 15;
     private static final int MAX_OPTION_LENGTH = 150;
@@ -29,6 +32,33 @@ public final class ValidationUtils {
 
     public static String normalizeText(String value) {
         return value == null ? "" : value.trim();
+    }
+
+    /**
+     * Trims and validates a poll question against length boundaries.
+     */
+    public static String sanitizePollQuestion(String rawQuestion) {
+        String question = normalizeText(rawQuestion);
+        if (question.length() < MIN_QUESTION_LENGTH || question.length() > MAX_QUESTION_LENGTH) {
+            throw new BadRequestException(
+                    "Poll question must be between " + MIN_QUESTION_LENGTH + " and " + MAX_QUESTION_LENGTH + " characters"
+            );
+        }
+        return question;
+    }
+
+    /**
+     * Trims and validates an optional poll description, returning {@code null} when blank.
+     */
+    public static String sanitizePollDescription(String rawDescription) {
+        String description = normalizeText(rawDescription);
+        if (description.isEmpty()) {
+            return null;
+        }
+        if (description.length() > MAX_DESCRIPTION_LENGTH) {
+            throw new BadRequestException("Description must not exceed " + MAX_DESCRIPTION_LENGTH + " characters");
+        }
+        return description;
     }
 
     /**

@@ -9,7 +9,12 @@ import org.springframework.core.annotation.Order;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.index.Index;
+import org.springframework.data.mongodb.core.index.IndexField;
+import org.springframework.data.mongodb.core.index.IndexInfo;
+import org.springframework.data.mongodb.core.index.IndexOperations;
 import org.springframework.stereotype.Component;
+
+import java.util.List;
 
 /**
  * Ensures critical MongoDB indexes (especially the unique compound index on userId + pollId)
@@ -29,18 +34,37 @@ public class MongoIndexConfig implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        mongoTemplate.indexOps(User.class).ensureIndex(
-                new Index().on("username", Sort.Direction.ASC).unique().named("unique_username")
+        ensureUniqueIndex(
+                User.class,
+                new Index().on("username", Sort.Direction.ASC).unique().named("unique_username"),
+                List.of("username")
         );
-        mongoTemplate.indexOps(User.class).ensureIndex(
-                new Index().on("email", Sort.Direction.ASC).unique().named("unique_email")
+        ensureUniqueIndex(
+                User.class,
+                new Index().on("email", Sort.Direction.ASC).unique().named("unique_email"),
+                List.of("email")
         );
-        mongoTemplate.indexOps(Vote.class).ensureIndex(
+        ensureUniqueIndex(
+                Vote.class,
                 new Index().on("userId", Sort.Direction.ASC)
                         .on("pollId", Sort.Direction.ASC)
                         .unique()
-                        .named("unique_user_poll_vote")
+                        .named("unique_user_poll_vote"),
+                List.of("userId", "pollId")
         );
         log.info("Verified MongoDB unique indexes for users and votes collections");
+    }
+
+    private void ensureUniqueIndex(Class<?> entityClass, Index index, List<String> expectedFields) {
+        IndexOperations indexOps = mongoTemplate.indexOps(entityClass);
+        boolean alreadyPresent = indexOps.getIndexInfo().stream()
+                .filter(IndexInfo::isUnique)
+                .anyMatch(info -> info.getIndexFields().stream()
+                        .map(IndexField::getKey)
+                        .toList()
+                        .equals(expectedFields));
+        if (!alreadyPresent) {
+            indexOps.createIndex(index);
+        }
     }
 }

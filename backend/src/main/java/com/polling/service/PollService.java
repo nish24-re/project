@@ -97,15 +97,15 @@ public class PollService {
     }
 
     public PollResponse createPoll(PollRequest request, CustomUserDetails admin) {
-        String question = ValidationUtils.normalizeText(request.getQuestion());
-        String description = ValidationUtils.normalizeText(request.getDescription());
+        String question = ValidationUtils.sanitizePollQuestion(request.getQuestion());
+        String description = ValidationUtils.sanitizePollDescription(request.getDescription());
         List<String> options = ValidationUtils.sanitizePollOptions(request.getOptions());
         boolean isActive = request.getIsActive() == null || request.getIsActive();
         Instant now = Instant.now();
 
         Poll poll = new Poll(
                 question,
-                description.isEmpty() ? null : description,
+                description,
                 options,
                 admin.getId(),
                 admin.getUsername(),
@@ -121,8 +121,8 @@ public class PollService {
     public PollResponse updatePoll(String pollId, PollRequest request) {
         Poll existing = findPollOrThrow(pollId);
 
-        String question = ValidationUtils.normalizeText(request.getQuestion());
-        String description = ValidationUtils.normalizeText(request.getDescription());
+        String question = ValidationUtils.sanitizePollQuestion(request.getQuestion());
+        String description = ValidationUtils.sanitizePollDescription(request.getDescription());
         List<String> newOptions = ValidationUtils.sanitizePollOptions(request.getOptions());
 
         List<Vote> existingVotes = voteRepository.findByPollId(pollId);
@@ -138,7 +138,7 @@ public class PollService {
         }
 
         existing.setQuestion(question);
-        existing.setDescription(description.isEmpty() ? null : description);
+        existing.setDescription(description);
         existing.setOptions(newOptions);
         if (request.getIsActive() != null) {
             existing.setActive(request.getIsActive());
